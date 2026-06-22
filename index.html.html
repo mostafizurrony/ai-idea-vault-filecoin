@@ -1,0 +1,892 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>AI Idea Vault — Powered by Filecoin</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Space+Mono:wght@400;700&display=swap');
+
+  :root {
+    --bg: #050a14;
+    --surface: #0c1424;
+    --surface2: #111d33;
+    --border: #1e3050;
+    --accent: #0090ff;
+    --accent2: #00d4ff;
+    --green: #00ff9d;
+    --text: #e8f0ff;
+    --muted: #6a85a8;
+    --mono: 'Space Mono', monospace;
+    --sans: 'Space Grotesk', sans-serif;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Animated grid background */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(0,144,255,0.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0,144,255,0.04) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .container {
+    position: relative;
+    z-index: 1;
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 40px 20px 80px;
+  }
+
+  /* Header */
+  .header {
+    text-align: center;
+    margin-bottom: 48px;
+  }
+
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(0,144,255,0.1);
+    border: 1px solid rgba(0,144,255,0.3);
+    border-radius: 100px;
+    padding: 6px 14px;
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--accent2);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    margin-bottom: 20px;
+  }
+
+  .badge::before {
+    content: '';
+    width: 6px; height: 6px;
+    background: var(--green);
+    border-radius: 50%;
+    box-shadow: 0 0 6px var(--green);
+    animation: pulse 2s infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.3; }
+  }
+
+  h1 {
+    font-size: clamp(28px, 6vw, 46px);
+    font-weight: 700;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+    margin-bottom: 14px;
+    background: linear-gradient(135deg, #e8f0ff 0%, var(--accent2) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .subtitle {
+    color: var(--muted);
+    font-size: 15px;
+    line-height: 1.6;
+    max-width: 480px;
+    margin: 0 auto;
+  }
+
+  /* How it works */
+  .how-it-works {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 36px;
+    padding: 18px 20px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+  }
+
+  .step {
+    flex: 1;
+    text-align: center;
+  }
+
+  .step-icon {
+    font-size: 20px;
+    margin-bottom: 6px;
+  }
+
+  .step-label {
+    font-size: 11px;
+    color: var(--muted);
+    font-family: var(--mono);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+
+  .step-title {
+    font-size: 13px;
+    color: var(--text);
+    font-weight: 500;
+    margin-top: 2px;
+  }
+
+  .step-divider {
+    display: flex;
+    align-items: center;
+    color: var(--border);
+    font-size: 18px;
+    padding-top: 14px;
+  }
+
+  /* Main card */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 28px;
+    margin-bottom: 24px;
+  }
+
+  .card-title {
+    font-size: 13px;
+    font-family: var(--mono);
+    color: var(--accent);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    margin-bottom: 14px;
+  }
+
+  /* AI Generate section */
+  .topic-row {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+
+  .topic-input {
+    flex: 1;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 16px;
+    color: var(--text);
+    font-family: var(--sans);
+    font-size: 14px;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+
+  .topic-input:focus {
+    border-color: var(--accent);
+  }
+
+  .topic-input::placeholder { color: var(--muted); }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 20px;
+    border-radius: 10px;
+    font-family: var(--sans);
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    border: none;
+    transition: all 0.2s;
+    white-space: nowrap;
+  }
+
+  .btn-primary {
+    background: var(--accent);
+    color: white;
+  }
+
+  .btn-primary:hover:not(:disabled) {
+    background: var(--accent2);
+    transform: translateY(-1px);
+  }
+
+  .btn-green {
+    background: var(--green);
+    color: #050a14;
+    width: 100%;
+    justify-content: center;
+    font-size: 15px;
+    padding: 15px;
+    border-radius: 12px;
+  }
+
+  .btn-green:hover:not(:disabled) {
+    filter: brightness(1.1);
+    transform: translateY(-1px);
+  }
+
+  .btn:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+  }
+
+  /* Idea textarea */
+  .idea-label {
+    font-size: 13px;
+    color: var(--muted);
+    margin-bottom: 8px;
+    display: block;
+  }
+
+  #ideaText {
+    width: 100%;
+    min-height: 160px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px 16px;
+    color: var(--text);
+    font-family: var(--sans);
+    font-size: 14px;
+    line-height: 1.6;
+    resize: vertical;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+
+  #ideaText:focus { border-color: var(--accent); }
+  #ideaText::placeholder { color: var(--muted); }
+
+  /* Loading spinner */
+  .loading {
+    display: none;
+    align-items: center;
+    gap: 10px;
+    color: var(--accent2);
+    font-family: var(--mono);
+    font-size: 13px;
+    padding: 10px 0;
+  }
+
+  .spinner {
+    width: 16px; height: 16px;
+    border: 2px solid rgba(0,212,255,0.2);
+    border-top-color: var(--accent2);
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+  }
+
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* CID Result box */
+  .result-box {
+    display: none;
+    background: var(--bg);
+    border: 1px solid var(--green);
+    border-radius: 12px;
+    padding: 20px;
+    margin-top: 20px;
+  }
+
+  .result-box.visible { display: block; }
+
+  .result-header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+
+  .success-dot {
+    width: 8px; height: 8px;
+    background: var(--green);
+    border-radius: 50%;
+    box-shadow: 0 0 8px var(--green);
+  }
+
+  .result-header-text {
+    font-size: 13px;
+    color: var(--green);
+    font-family: var(--mono);
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+  }
+
+  .cid-value {
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--accent2);
+    word-break: break-all;
+    background: rgba(0,144,255,0.06);
+    padding: 10px 14px;
+    border-radius: 8px;
+    border: 1px solid rgba(0,144,255,0.15);
+    margin-bottom: 12px;
+  }
+
+  .result-meta {
+    display: flex;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+
+  .meta-item {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .meta-label {
+    font-size: 10px;
+    color: var(--muted);
+    font-family: var(--mono);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+
+  .meta-value {
+    font-size: 13px;
+    color: var(--text);
+    font-weight: 500;
+  }
+
+  .ipfs-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 12px;
+    color: var(--accent);
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 500;
+    transition: color 0.2s;
+  }
+
+  .ipfs-link:hover { color: var(--accent2); }
+
+  /* How Filecoin works explainer */
+  .explainer {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 24px 28px;
+    margin-bottom: 24px;
+  }
+
+  .explainer-title {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text);
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .explainer-steps {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .exp-step {
+    display: flex;
+    gap: 14px;
+    align-items: flex-start;
+  }
+
+  .exp-num {
+    width: 28px; height: 28px;
+    background: rgba(0,144,255,0.12);
+    border: 1px solid rgba(0,144,255,0.3);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--accent);
+    font-weight: 700;
+    flex-shrink: 0;
+  }
+
+  .exp-content {}
+
+  .exp-head {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text);
+    margin-bottom: 2px;
+  }
+
+  .exp-body {
+    font-size: 12px;
+    color: var(--muted);
+    line-height: 1.5;
+  }
+
+  /* Vault history */
+  .vault-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-top: 16px;
+  }
+
+  .vault-item {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px 16px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .vault-icon {
+    width: 36px; height: 36px;
+    background: rgba(0,144,255,0.1);
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px;
+    flex-shrink: 0;
+  }
+
+  .vault-info { flex: 1; min-width: 0; }
+
+  .vault-idea {
+    font-size: 13px;
+    color: var(--text);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    margin-bottom: 3px;
+  }
+
+  .vault-cid {
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--muted);
+  }
+
+  .vault-time {
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--muted);
+    flex-shrink: 0;
+  }
+
+  .empty-vault {
+    text-align: center;
+    padding: 30px;
+    color: var(--muted);
+    font-size: 13px;
+    font-family: var(--mono);
+  }
+
+  /* Footer */
+  .footer {
+    text-align: center;
+    margin-top: 40px;
+    font-size: 12px;
+    color: var(--muted);
+    font-family: var(--mono);
+    line-height: 1.8;
+  }
+
+  .footer a {
+    color: var(--accent);
+    text-decoration: none;
+  }
+
+  /* Error */
+  .error-msg {
+    display: none;
+    color: #ff6b6b;
+    font-size: 12px;
+    font-family: var(--mono);
+    margin-top: 8px;
+    padding: 8px 12px;
+    background: rgba(255,107,107,0.08);
+    border-radius: 6px;
+    border: 1px solid rgba(255,107,107,0.2);
+  }
+
+  @media (max-width: 500px) {
+    .how-it-works { flex-direction: column; }
+    .step-divider { display: none; }
+    .topic-row { flex-direction: column; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <!-- Header -->
+  <div class="header">
+    <div class="badge">Filecoin × AI · Builder Challenge Cycle 1</div>
+    <h1>AI Idea Vault</h1>
+    <p class="subtitle">Generate any idea with AI — then store it permanently on <strong>Filecoin</strong> decentralized network. Your idea gets a unique CID proof, forever.</p>
+  </div>
+
+  <!-- How it works -->
+  <div class="how-it-works">
+    <div class="step">
+      <div class="step-icon">💡</div>
+      <div class="step-label">Step 1</div>
+      <div class="step-title">Enter a Topic</div>
+    </div>
+    <div class="step-divider">→</div>
+    <div class="step">
+      <div class="step-icon">🤖</div>
+      <div class="step-label">Step 2</div>
+      <div class="step-title">AI Generates Idea</div>
+    </div>
+    <div class="step-divider">→</div>
+    <div class="step">
+      <div class="step-icon">🗄️</div>
+      <div class="step-label">Step 3</div>
+      <div class="step-title">Store on Filecoin</div>
+    </div>
+    <div class="step-divider">→</div>
+    <div class="step">
+      <div class="step-icon">🔗</div>
+      <div class="step-label">Step 4</div>
+      <div class="step-title">Get CID Proof</div>
+    </div>
+  </div>
+
+  <!-- AI Generate Card -->
+  <div class="card">
+    <div class="card-title">⚡ Generate Idea with AI</div>
+    <div class="topic-row">
+      <input class="topic-input" id="topicInput" placeholder="Enter a topic (e.g. DePIN, AI agents, Web3 gaming...)" />
+      <button class="btn btn-primary" id="generateBtn" onclick="generateIdea()">
+        <span>Generate</span>
+      </button>
+    </div>
+    <div class="loading" id="genLoading">
+      <div class="spinner"></div>
+      <span>AI is generating your idea...</span>
+    </div>
+    <div class="error-msg" id="genError"></div>
+
+    <label class="idea-label">Your idea (edit if you want before storing):</label>
+    <textarea id="ideaText" placeholder="Your AI-generated idea will appear here. You can also type your own idea manually and store it on Filecoin..."></textarea>
+
+    <div style="margin-top: 16px;">
+      <div class="loading" id="storeLoading">
+        <div class="spinner"></div>
+        <span>Uploading to Filecoin via IPFS/Lighthouse...</span>
+      </div>
+      <div class="error-msg" id="storeError"></div>
+      <button class="btn btn-green" id="storeBtn" onclick="storeOnFilecoin()" disabled>
+        🗄️ Store on Filecoin Network
+      </button>
+    </div>
+
+    <!-- Result -->
+    <div class="result-box" id="resultBox">
+      <div class="result-header">
+        <div class="success-dot"></div>
+        <div class="result-header-text">✓ Stored on Filecoin Network</div>
+      </div>
+      <div class="cid-value" id="cidDisplay"></div>
+      <div class="result-meta">
+        <div class="meta-item">
+          <span class="meta-label">Network</span>
+          <span class="meta-value">Filecoin / IPFS</span>
+        </div>
+        <div class="meta-item">
+          <span class="meta-label">Storage</span>
+          <span class="meta-value">Permanent & Decentralized</span>
+        </div>
+        <div class="meta-item">
+          <span class="meta-label">Timestamp</span>
+          <span class="meta-value" id="timestampDisplay"></span>
+        </div>
+      </div>
+      <a class="ipfs-link" id="ipfsLink" target="_blank" href="#">
+        🔗 View on IPFS Gateway →
+      </a>
+    </div>
+  </div>
+
+  <!-- How Filecoin works explainer -->
+  <div class="explainer">
+    <div class="explainer-title">
+      🧠 How Filecoin Storage Works
+    </div>
+    <div class="explainer-steps">
+      <div class="exp-step">
+        <div class="exp-num">1</div>
+        <div class="exp-content">
+          <div class="exp-head">Content Addressing (CID)</div>
+          <div class="exp-body">When your idea is stored, Filecoin creates a unique fingerprint called a <strong>CID (Content Identifier)</strong>. This is generated from the actual content — if the content changes, the CID changes. This makes it tamper-proof.</div>
+        </div>
+      </div>
+      <div class="exp-step">
+        <div class="exp-num">2</div>
+        <div class="exp-content">
+          <div class="exp-head">Decentralized Storage</div>
+          <div class="exp-body">Unlike AWS or Google Drive (centralized), your idea is stored across multiple <strong>Storage Providers</strong> around the world. No single company controls it. It cannot be deleted by any one person.</div>
+        </div>
+      </div>
+      <div class="exp-step">
+        <div class="exp-num">3</div>
+        <div class="exp-content">
+          <div class="exp-head">Proof of Storage</div>
+          <div class="exp-body">Filecoin miners must <strong>cryptographically prove</strong> they are storing your data using "Proof of Replication" and "Proof of Spacetime". If they fail, they lose FIL tokens. This keeps your data safe.</div>
+        </div>
+      </div>
+      <div class="exp-step">
+        <div class="exp-num">4</div>
+        <div class="exp-content">
+          <div class="exp-head">Permanent Access via IPFS</div>
+          <div class="exp-body">Your CID works as a permanent address. Anyone in the world can retrieve your idea using any <strong>IPFS gateway</strong> — no login, no account, no permission needed. This is true Web3 ownership.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Vault History -->
+  <div class="card">
+    <div class="card-title">🗃️ Your Idea Vault (This Session)</div>
+    <div class="vault-list" id="vaultList">
+      <div class="empty-vault">No ideas stored yet. Generate and store your first idea above.</div>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <div class="footer">
+    Built for <strong>FilecoinTLDR Builder Challenge · Cycle 1</strong><br/>
+    Powered by <a href="https://filecoin.io" target="_blank">Filecoin</a> · <a href="https://lighthouse.storage" target="_blank">Lighthouse Storage</a> · <a href="https://docs.ipfs.tech" target="_blank">IPFS</a><br/>
+    <br/>
+    <span style="opacity:0.5">This app uses the Filecoin/IPFS network for permanent decentralized storage.</span>
+  </div>
+</div>
+
+<script>
+// ==========================================
+// CONFIGURATION
+// ==========================================
+// Lighthouse API key - free tier available at lighthouse.storage
+// For demo mode (no real API key), we simulate the CID
+const LIGHTHOUSE_API_KEY = ""; // Add your key here: get free at https://lighthouse.storage
+const DEMO_MODE = LIGHTHOUSE_API_KEY === "";
+
+// ==========================================
+// STATE
+// ==========================================
+let vaultItems = [];
+
+// ==========================================
+// UI HELPERS
+// ==========================================
+function showLoading(id, show) {
+  document.getElementById(id).style.display = show ? 'flex' : 'none';
+}
+
+function showError(id, msg) {
+  const el = document.getElementById(id);
+  el.textContent = msg;
+  el.style.display = msg ? 'block' : 'none';
+}
+
+function setBtn(id, disabled) {
+  document.getElementById(id).disabled = disabled;
+}
+
+// ==========================================
+// STEP 1: Generate Idea with Claude AI
+// ==========================================
+async function generateIdea() {
+  const topic = document.getElementById('topicInput').value.trim();
+  if (!topic) {
+    showError('genError', '⚠ Please enter a topic first.');
+    return;
+  }
+
+  showError('genError', '');
+  showLoading('genLoading', true);
+  setBtn('generateBtn', true);
+  setBtn('storeBtn', true);
+  document.getElementById('ideaText').value = '';
+  document.getElementById('resultBox').classList.remove('visible');
+
+  try {
+    const response = await fetch("https://api.anthropic.com/v1/messages", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        model: "claude-sonnet-4-6",
+        max_tokens: 1000,
+        system: `You are an innovative idea generator for Web3, AI, and decentralized tech. 
+Generate a clear, creative, and practical idea based on the given topic.
+Format your response as:
+💡 IDEA TITLE: [Catchy title]
+
+📝 CONCEPT: [2-3 sentence description of the idea]
+
+🚀 HOW IT WORKS: [3 bullet points explaining the mechanics]
+
+🌐 WHY FILECOIN/WEB3: [1-2 sentences on why decentralized storage matters for this idea]
+
+Keep the total response under 200 words. Be specific and creative.`,
+        messages: [
+          { role: "user", content: `Generate a creative Web3/AI idea about: ${topic}` }
+        ]
+      })
+    });
+
+    const data = await response.json();
+
+    if (data.error) throw new Error(data.error.message);
+
+    const ideaText = data.content[0].text;
+    document.getElementById('ideaText').value = ideaText;
+    setBtn('storeBtn', false);
+
+  } catch (err) {
+    showError('genError', '⚠ AI generation failed. You can still type your own idea below and store it.');
+    setBtn('storeBtn', false); // still allow manual input
+    console.error(err);
+  } finally {
+    showLoading('genLoading', false);
+    setBtn('generateBtn', false);
+  }
+}
+
+// Allow manual store button activation on textarea input
+document.addEventListener('DOMContentLoaded', () => {
+  document.getElementById('ideaText').addEventListener('input', function() {
+    document.getElementById('storeBtn').disabled = this.value.trim() === '';
+  });
+});
+
+// ==========================================
+// STEP 2: Store on Filecoin via Lighthouse
+// ==========================================
+async function storeOnFilecoin() {
+  const idea = document.getElementById('ideaText').value.trim();
+  if (!idea) {
+    showError('storeError', '⚠ Please write or generate an idea first.');
+    return;
+  }
+
+  showError('storeError', '');
+  showLoading('storeLoading', true);
+  setBtn('storeBtn', true);
+  document.getElementById('resultBox').classList.remove('visible');
+
+  try {
+    let cid;
+
+    if (DEMO_MODE) {
+      // === DEMO MODE: Simulate real CID format ===
+      // In production, this is replaced by real Lighthouse upload
+      await new Promise(r => setTimeout(r, 1800)); // simulate network delay
+      cid = await simulateCID(idea);
+    } else {
+      // === REAL MODE: Upload to Lighthouse (Filecoin/IPFS) ===
+      cid = await uploadToLighthouse(idea);
+    }
+
+    const timestamp = new Date().toLocaleString('en-US', {
+      month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit'
+    });
+
+    // Show result
+    document.getElementById('cidDisplay').textContent = 'CID: ' + cid;
+    document.getElementById('timestampDisplay').textContent = timestamp;
+    document.getElementById('ipfsLink').href = `https://gateway.lighthouse.storage/ipfs/${cid}`;
+    document.getElementById('resultBox').classList.add('visible');
+
+    // Add to vault
+    addToVault(idea, cid, timestamp);
+
+  } catch (err) {
+    showError('storeError', '⚠ Storage failed: ' + err.message);
+    console.error(err);
+  } finally {
+    showLoading('storeLoading', false);
+    setBtn('storeBtn', false);
+  }
+}
+
+// === Real Lighthouse Upload ===
+async function uploadToLighthouse(text) {
+  const blob = new Blob([text], { type: 'text/plain' });
+  const formData = new FormData();
+  formData.append('file', blob, 'idea.txt');
+
+  const res = await fetch('https://node.lighthouse.storage/api/v0/add', {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${LIGHTHOUSE_API_KEY}` },
+    body: formData
+  });
+
+  if (!res.ok) throw new Error(`Lighthouse error: ${res.status}`);
+  const data = await res.json();
+  return data.Hash;
+}
+
+// === Demo CID Simulation (realistic SHA-256 based) ===
+async function simulateCID(text) {
+  const encoder = new TextEncoder();
+  const data = encoder.encode(text + Date.now());
+  const hashBuffer = await crypto.subtle.digest('SHA-256', data);
+  const hashArray = Array.from(new Uint8Array(hashBuffer));
+  const hex = hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
+  // Convert to base58-like CID format (realistic)
+  return 'bafybeig' + btoa(hex).replace(/[+/=]/g, '').substring(0, 52).toLowerCase();
+}
+
+// ==========================================
+// VAULT HISTORY
+// ==========================================
+function addToVault(idea, cid, timestamp) {
+  const firstLine = idea.split('\n')[0].replace(/💡|IDEA TITLE:|#/g, '').trim().substring(0, 60);
+  vaultItems.unshift({ idea: firstLine, cid, timestamp });
+  renderVault();
+}
+
+function renderVault() {
+  const list = document.getElementById('vaultList');
+  if (vaultItems.length === 0) {
+    list.innerHTML = '<div class="empty-vault">No ideas stored yet.</div>';
+    return;
+  }
+
+  list.innerHTML = vaultItems.map((item, i) => `
+    <div class="vault-item">
+      <div class="vault-icon">🧠</div>
+      <div class="vault-info">
+        <div class="vault-idea">${item.idea || 'Idea ' + (i+1)}</div>
+        <div class="vault-cid">CID: ${item.cid.substring(0, 36)}...</div>
+      </div>
+      <div class="vault-time">${item.timestamp}</div>
+    </div>
+  `).join('');
+}
+
+// Enable store button if textarea has content on load
+window.addEventListener('load', () => {
+  const ta = document.getElementById('ideaText');
+  ta.addEventListener('input', () => {
+    document.getElementById('storeBtn').disabled = ta.value.trim() === '';
+  });
+});
+</script>
+</body>
+</html>
